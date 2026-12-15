@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/order_model.dart';
+import 'buttons_widget.dart';
 
 /// Shows only the customer handoff code returned by the authorized order API.
 class CustomerOrderCodeCard extends StatelessWidget {
@@ -8,90 +9,104 @@ class CustomerOrderCodeCard extends StatelessWidget {
     required this.order,
     this.dark = false,
     this.onOpen,
+    this.showHeader = true,
   });
+
   final OrderModel order;
   final bool dark;
   final VoidCallback? onOpen;
+  final bool showHeader;
+
   @override
   Widget build(BuildContext context) {
     if (!order.canShowCustomerCode) return const SizedBox.shrink();
+
     final code = order.deliveryCode?.trim();
     final available = code != null && RegExp(r'^\d{6}$').hasMatch(code);
-    final accent = dark ? const Color(0xFFFFA99F) : const Color(0xFFB53225);
+    final muted = dark ? Colors.white60 : const Color(0xFF666666);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF3D302E) : const Color(0xFFFFEFEC),
+        color: dark ? const Color(0xFF2E2E2E) : const Color(0xFFF0F0F0),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: dark ? const Color(0xFF73504A) : const Color(0xFFF1D6D0),
-        ),
+        border: Border.all(color: AppColors.redPrimary.withValues(alpha: 0.25)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(Icons.verified_user_outlined, size: 18, color: accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  order.isPickup ? 'Código de retirada' : 'Código de entrega',
+          if (showHeader) ...[
+            Row(
+              children: [
+                const Icon(
+                  Icons.verified_user_outlined,
+                  size: 14,
+                  color: AppColors.redPrimary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    order.isPickup ? 'CÓDIGO DE RETIRADA' : 'CÓDIGO DE ENTREGA',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+                Text(
+                  '#${order.id}',
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (available) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: dark ? const Color(0xFF383838) : AppColors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SelectableText(
+                  code,
                   style: TextStyle(
-                    color: accent,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    color: dark ? AppColors.white : AppColors.dark,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 8,
                   ),
                 ),
               ),
-              Text(
-                '#${order.id}',
-                style: TextStyle(color: accent, fontSize: 12),
-              ),
-            ],
-          ),
-          if (available) ...[
-            const SizedBox(height: 10),
-            Center(
-              child: SelectableText(
-                code,
-                style: TextStyle(
-                  color: dark ? Colors.white : const Color(0xFF282828),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                  letterSpacing: 5,
-                ),
-              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               order.isPickup
                   ? 'Apresente no balcão somente ao receber seu pedido.'
                   : 'Informe ao entregador somente depois de receber seu pedido.',
-              style: TextStyle(
-                color: dark ? Colors.white70 : const Color(0xFF6E514A),
-                fontSize: 12,
-                height: 1.4,
-              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted, fontSize: 12, height: 1.4),
             ),
           ] else ...[
-            const SizedBox(height: 8),
             Text(
-              'Abra o acompanhamento para consultar ou gerar um novo código.',
-              style: TextStyle(
-                color: dark ? Colors.white70 : const Color(0xFF6E514A),
-                fontSize: 12,
-                height: 1.4,
-              ),
+              'Consulte o código deste pedido ou gere um novo, se necessário.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted, fontSize: 12, height: 1.4),
             ),
-            if (onOpen != null)
-              TextButton.icon(
+            if (onOpen != null) ...[
+              const SizedBox(height: 12),
+              SecondaryButton(
+                label: 'Ver código',
+                icon: Icons.key_outlined,
                 onPressed: onOpen,
-                icon: const Icon(Icons.key_outlined, size: 18),
-                label: const Text('Ver código'),
-                style: TextButton.styleFrom(foregroundColor: accent),
               ),
+            ],
           ],
         ],
       ),

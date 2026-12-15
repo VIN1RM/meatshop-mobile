@@ -1,6 +1,7 @@
 import 'package:meatshop_mobile/ui/widgets/app_refresh.dart';
 import 'package:meatshop_mobile/core/utils/business_clock.dart';
 import '../../widgets/customer_order_code_card.dart';
+import '../../widgets/customer_order_code_panel.dart';
 import '../../widgets/order_contact_actions.dart';
 import 'package:meatshop_mobile/ui/widgets/app_empty_state.dart';
 import 'package:meatshop_mobile/core/network/api_failure.dart';
@@ -586,12 +587,7 @@ class _ActiveOrderCard extends StatelessWidget {
             if (order.canShowCustomerCode && !order.canPay) ...[
               CustomerOrderCodeCard(
                 order: order,
-                onOpen: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        OrderTrackingScreen(orderId: int.parse(order.id)),
-                  ),
-                ),
+                onOpen: () => CustomerOrderCodePanel.open(context, order.id),
               ),
               const SizedBox(height: 16),
             ],
